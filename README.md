@@ -1,19 +1,44 @@
-# Проектная работа 11-го спринта
+# Stellar Burgers · Конструктор заказа
 
-[Макет](<https://www.figma.com/file/vIywAvqfkOIRWGOkfOnReY/React-Fullstack_-Проектные-задачи-(3-месяца)_external_link?type=design&node-id=0-1&mode=design>)
+[Код с тестами](https://github.com/EMPTY032/stellar-burgers/tree/review) · [Jest](https://github.com/EMPTY032/stellar-burgers/blob/review/__test__/reducer.test.ts) · [Cypress](https://github.com/EMPTY032/stellar-burgers/blob/review/cypress/e2e/burgerConstructor.cy.ts) · [Ревью работы](https://github.com/EMPTY032/stellar-burgers/pull/6)
 
-[Чеклист](https://www.notion.so/praktikum/0527c10b723d4873aa75686bad54b32e?pvs=4)
+В приложении можно собрать бургер, изменить порядок ингредиентов и оформить заказ после входа в аккаунт. Есть общая лента заказов и история заказов пользователя.
 
-## Этапы работы:
+**Стек** · React, TypeScript, Redux Toolkit, React Router, Webpack, Jest и Cypress.
 
-1. Разверните проект и ознакомьтесь с кодом. Все необходимые вам компоненты уже созданы и лежат в папке `src/components`
+## Мой вклад
 
-2. Настройте роутинг.
+В учебном проекте я связал готовые UI-компоненты и клиент API с Redux, настроил маршрутизацию, авторизацию и защищённые страницы. Для конструктора и запросов к серверу написал автотесты.
 
-3. Напишите функционал запросов данных с сервера, используя `Redux` и глобальный `store`. Сами "ручки" уже прописаны и лежат в `utils/burger-api.ts`
+Один и тот же ингредиент можно добавить несколько раз. Если удалять его по идентификатору товара, из заказа могут исчезнуть сразу все копии. В [редьюсере конструктора](https://github.com/EMPTY032/stellar-burgers/blob/review/src/services/constructorSlice.ts) каждая добавленная позиция получает отдельный идентификатор. Булка хранится отдельно, поэтому выбор новой булки заменяет предыдущую.
 
-4. Настройте авторизацию и создайте защищённые роуты.
+## Запуск версии с тестами
 
-## Важно:
+Для локальной разработки подойдут Node.js 22, npm и Git. Нужен доступ к учебному API. Тесты из [PR №6](https://github.com/EMPTY032/stellar-burgers/pull/6) находятся в ветке `review`.
 
-Для корректной работы запросов к серверу необходимо добавить переменную BURGER_API_URL в окружение. Сама ссылка находится в файле `.env.example`.
+```bash
+git clone --branch review https://github.com/EMPTY032/stellar-burgers.git
+cd stellar-burgers
+npm ci
+```
+
+Создайте в корне проекта файл `.env`. Адрес взят из [примера Практикума](https://github.com/yandex-praktikum/stellar-burgers/blob/main/.env.example).
+
+```dotenv
+BURGER_API_URL=https://burger.education-services.ru/api
+```
+
+Выполните `npm start` и откройте [localhost:4000](http://localhost:4000). После изменения `.env` перезапустите сервер.
+
+## Что проверяют тесты
+
+| Команда | Что проверяется |
+| --- | --- |
+| `npm test -- --runInBand` | Начальное состояние Redux, добавление и удаление ингредиентов, состояния запросов данных, авторизации и заказа |
+| `npm run cypress:open` | Добавление булки, поведение модальных окон и оформление заказа в браузере |
+
+Для Cypress оставьте приложение запущенным. Во втором терминале откройте Cypress, выберите E2E Testing и файл `burgerConstructor.cy.ts`. Тесты подменяют ответы API через `cy.intercept`.
+
+## Следующая проверка
+
+Добавить два одинаковых ингредиента, удалить один и проверить, что вторая порция осталась в конструкторе и сумма изменилась на цену одной порции.
